@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="MindPath.Mobile.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:MindPath.Mobile.Views"
+    Shell.NavBarIsVisible="False">
+
+    <!--
+        Rotas do MindPath.
+        Fluxo: //login → //personality-test → //personality-result → //daily-advice
+    -->
+
+    <ShellContent
+        Route="login"
+        ContentTemplate="{DataTemplate views:LoginView}"
+        Shell.NavBarIsVisible="False"/>
+
+    <ShellContent
+        Route="register"
+        ContentTemplate="{DataTemplate views:RegisterView}"
+        Shell.NavBarIsVisible="False"/>
+
+    <ShellContent
+        Route="personality-test"
+        ContentTemplate="{DataTemplate views:PersonalityTestView}"
+        Shell.NavBarIsVisible="False"/>
+
+    <ShellContent
+        Route="personality-result"
+        ContentTemplate="{DataTemplate views:PersonalityResultView}"
+        Shell.NavBarIsVisible="False"/>
+
+    <ShellContent
+        Route="daily-advice"
+        ContentTemplate="{DataTemplate views:DailyAdviceView}"
+        Shell.NavBarIsVisible="False"/>
+
+</Shell>

@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    MindPath.Mobile — DailyAdviceView.xaml
+    Jornada de Evolução Diária — design minimalista, relaxante, focado em ação.
+    Estética: gradiente suave, cards arredondados, tipografia limpa.
+    Acessibilidade: SemanticProperties em todos os elementos relevantes.
+-->
+<ContentPage
+    x:Class="MindPath.Mobile.Views.DailyAdviceView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MindPath.Mobile.ViewModels"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:conv="clr-namespace:MindPath.Mobile.Converters"
+    x:DataType="vm:DailyAdviceViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light=#F0EDF8, Dark=#0D0B14}"
+    SemanticProperties.Description="Jornada de Evolução Diária — sua dica personalizada de hoje">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ══════════════════════════════════════════
+             HEADER — data e streak
+             ══════════════════════════════════════════ -->
+        <Grid Grid.Row="0" Padding="24,56,24,8"
+              ColumnDefinitions="Auto,*,Auto">
+
+            <ImageButton Grid.Column="0"
+                         Source="arrow_back.png"
+                         WidthRequest="40" HeightRequest="40"
+                         Command="{Binding GoBackCommand}"
+                         SemanticProperties.Hint="Voltar para os resultados"/>
+
+            <VerticalStackLayout Grid.Column="1"
+                                 HorizontalOptions="Center"
+                                 Spacing="2">
+                <Label Text="Jornada Diária"
+                       FontSize="17"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                       SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="{Binding TodayLabel}"
+                       FontSize="12"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                       TextTransform="Capitalize"/>
+            </VerticalStackLayout>
+
+            <!-- Streak badge -->
+            <Border Grid.Column="2"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="0"
+                    Padding="10,5"
+                    BackgroundColor="#6B5CE720"
+                    SemanticProperties.Description="{Binding StreakLabel}">
+                <Label Text="{Binding StreakLabel}"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       TextColor="#6B5CE7"/>
+            </Border>
+        </Grid>
+
+        <!-- ══════════════════════════════════════════
+             BODY
+             ══════════════════════════════════════════ -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,8,24,24" Spacing="16">
+
+                <!-- Loading -->
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   Color="#6B5CE7"
+                                   HorizontalOptions="Center"
+                                   Margin="0,48"
+                                   SemanticProperties.Description="Carregando dica do dia"/>
+
+                <!-- Conteúdo principal -->
+                <VerticalStackLayout
+                    IsVisible="{Binding IsLoading, Converter={toolkit:InvertedBoolConverter}}"
+                    Spacing="16">
+
+                    <!-- ─── Card principal: conselho do dia -->
+                    <Border StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            Padding="0"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C28}"
+                            SemanticProperties.Description="Conselho do dia">
+                        <Border.Shadow>
+                            <Shadow Brush="#20000000" Offset="0,8" Radius="32"/>
+                        </Border.Shadow>
+
+                        <Grid RowDefinitions="Auto,Auto">
+
+                            <!-- Cabeçalho colorido do card -->
+                            <Grid Grid.Row="0"
+                                  Padding="24,20,24,20"
+                                  BackgroundColor="{Binding FocusTrait,
+                                      Converter={StaticResource TraitToColorConverter},
+                                      ConverterParameter=0.12}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Badges: categoria + dificuldade -->
+                                <HorizontalStackLayout Grid.Row="0" Spacing="8">
+                                    <Border StrokeShape="RoundRectangle 20"
+                                            StrokeThickness="0"
+                                            Padding="10,4"
+                                            BackgroundColor="{Binding FocusTrait,
+                                                Converter={StaticResource TraitToColorConverter},
+                                                ConverterParameter=0.2}">
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Text="{Binding CategoryIcon}"
+                                                   FontSize="12"
+                                                   VerticalOptions="Center"/>
+                                            <Label Text="{Binding CategoryLabel}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{Binding FocusTrait,
+                                                       Converter={StaticResource TraitToColorConverter}}"
+                                                   VerticalOptions="Center"/>
+                                        </HorizontalStackLayout>
+                                    </Border>
+
+                                    <Border StrokeShape="RoundRectangle 20"
+                                            StrokeThickness="0"
+                                            Padding="10,4"
+                                            BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}">
+                                        <Label Text="{Binding DifficultyText}"
+                                               FontSize="11"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                                    </Border>
+                                </HorizontalStackLayout>
+
+                                <!-- Título do conselho -->
+                                <Label Grid.Row="2"
+                                       Text="{Binding AdviceTitle}"
+                                       FontSize="24"
+                                       FontAttributes="Bold"
+                                       LineHeight="1.2"
+                                       TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                                       SemanticProperties.HeadingLevel="Level2"/>
+                            </Grid>
+
+                            <!-- Corpo do card: descrição + subtítulo -->
+                            <VerticalStackLayout Grid.Row="1" Padding="24,20,24,24" Spacing="12">
+                                <Label Text="{Binding AdviceSubtitle}"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding FocusTrait,
+                                           Converter={StaticResource TraitToColorConverter}}"
+                                       TextTransform="Uppercase"
+                                       CharacterSpacing="1"/>
+
+                                <Label Text="{Binding AdviceDescription}"
+                                       FontSize="15"
+                                       LineHeight="1.6"
+                                       TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                       SemanticProperties.Description="{Binding AdviceDescription}"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- ─── Card do Desafio -->
+                    <Border StrokeShape="RoundRectangle 20"
+                            StrokeThickness="1.5"
+                            Stroke="{Binding FocusTrait,
+                                Converter={StaticResource TraitToColorConverter},
+                                ConverterParameter=0.4}"
+                            Padding="20"
+                            BackgroundColor="{AppThemeBinding Light=#FAFAFA, Dark=#16161E}"
+                            SemanticProperties.Description="Seu desafio de hoje">
+                        <VerticalStackLayout Spacing="12">
+
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="🎯"
+                                       FontSize="18"
+                                       VerticalOptions="Center"/>
+                                <Label Text="Seu Desafio de Hoje"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                                       VerticalOptions="Center"
+                                       SemanticProperties.HeadingLevel="Level3"/>
+                            </HorizontalStackLayout>
+
+                            <Label Text="{Binding ChallengeText}"
+                                   FontSize="15"
+                                   LineHeight="1.5"
+                                   TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                   SemanticProperties.Description="{Binding ChallengeText}"/>
+
+                            <!-- Botão "Concluir" / "Concluído" -->
+                            <Button
+                                Text="{Binding IsChallengeCompleted,
+                                    Converter={toolkit:BoolToObjectConverter TrueObject='✓ Desafio Concluído!',
+                                                                              FalseObject='Marcar como Concluído'}}"
+                                Command="{Binding CompleteChallengeCommand}"
+                                IsEnabled="{Binding IsChallengeCompleted,
+                                    Converter={toolkit:InvertedBoolConverter}}"
+                                CornerRadius="14"
+                                HeightRequest="50"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                BackgroundColor="{Binding IsChallengeCompleted,
+                                    Converter={toolkit:BoolToObjectConverter TrueObject='#10B981', FalseObject='#6B5CE7'}}"
+                                TextColor="White"
+                                SemanticProperties.Hint="Marcar desafio diário como concluído"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ─── Notificações diárias -->
+                    <Border StrokeShape="RoundRectangle 20"
+                            StrokeThickness="0"
+                            Padding="20"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C28}"
+                            SemanticProperties.Description="Configuração de notificações diárias">
+                        <Border.Shadow>
+                            <Shadow Brush="#10000000" Offset="0,4" Radius="16"/>
+                        </Border.Shadow>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label Text="🔔"
+                                           FontSize="18"
+                                           VerticalOptions="Center"/>
+                                    <Label Text="Lembrete Diário"
+                                           FontSize="15"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                                           VerticalOptions="Center"/>
+                                </HorizontalStackLayout>
+                                <Label Text="Receba sua dica às 08:00 todos os dias"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                                       Margin="26,0,0,0"/>
+                            </VerticalStackLayout>
+
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding NotificationsEnabled}"
+                                    OnColor="#6B5CE7"
+                                    VerticalOptions="Center"
+                                    SemanticProperties.Hint="Ativar ou desativar lembrete diário">
+                                <Switch.Behaviors>
+                                    <toolkit:EventToCommandBehavior
+                                        EventName="Toggled"
+                                        Command="{Binding ToggleNotificationsCommand}"/>
+                                </Switch.Behaviors>
+                            </Switch>
+                        </Grid>
+                    </Border>
+
+                    <!-- ─── Ações -->
+                    <Button Text="Compartilhar minha dica"
+                            Command="{Binding ShareAdviceCommand}"
+                            CornerRadius="16"
+                            HeightRequest="52"
+                            FontSize="15"
+                            BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}"
+                            TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                            SemanticProperties.Hint="Compartilhar a dica do dia com outras pessoas"/>
+
+                    <!-- Espaço de respiro -->
+                    <BoxView HeightRequest="8" Color="Transparent"/>
+
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ══════════════════════════════════════════
+             FOOTER
+             ══════════════════════════════════════════ -->
+        <Grid Grid.Row="2" Padding="24,8,24,40">
+            <Button Text="← Voltar ao Perfil"
+                    Command="{Binding GoBackCommand}"
+                    CornerRadius="16"
+                    HeightRequest="52"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    BackgroundColor="#6B5CE7"
+                    TextColor="White"
+                    SemanticProperties.Hint="Voltar para a tela de resultado do perfil">
+                <Button.Shadow>
+                    <Shadow Brush="#6B5CE7" Offset="0,4" Radius="12" Opacity="0.35"/>
+                </Button.Shadow>
+            </Button>
+        </Grid>
+
+    </Grid>
+</ContentPage>

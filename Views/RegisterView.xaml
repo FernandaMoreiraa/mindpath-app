@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    MindPath.Mobile — RegisterView.xaml
+    Criação de conta: firstName, lastName, age, email, password, confirmPassword.
+    Design consistente com LoginView (mesmas cores, bordas, tipografia).
+-->
+<ContentPage
+    x:Class="MindPath.Mobile.Views.RegisterView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MindPath.Mobile.ViewModels"
+    x:DataType="vm:RegisterViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light=#F8F7F4, Dark=#0F0F12}">
+
+    <ScrollView>
+        <Grid RowDefinitions="Auto,*,Auto" Padding="32,56,32,40" MinimumHeightRequest="700">
+
+            <!-- Cabeçalho -->
+            <VerticalStackLayout Grid.Row="0" Spacing="8" Margin="0,0,0,32">
+                <Label Text="Criar Conta"
+                       FontSize="30"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center"
+                       TextColor="#6B5CE7"/>
+                <Label Text="Comece sua jornada de autoconhecimento"
+                       FontSize="15"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+            </VerticalStackLayout>
+
+            <!-- Formulário -->
+            <VerticalStackLayout Grid.Row="1" Spacing="14">
+
+                <!-- Nome -->
+                <Grid ColumnDefinitions="*,12,*">
+                    <Border Grid.Column="0"
+                            StrokeShape="RoundRectangle 12"
+                            StrokeThickness="1.5"
+                            Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                            Padding="16,0"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}">
+                        <Entry Placeholder="Primeiro nome"
+                               Text="{Binding FirstName}"
+                               Keyboard="Default"
+                               HeightRequest="52"
+                               BackgroundColor="Transparent"
+                               TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                               PlaceholderColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"
+                               SemanticProperties.Hint="Primeiro nome"/>
+                    </Border>
+
+                    <Border Grid.Column="2"
+                            StrokeShape="RoundRectangle 12"
+                            StrokeThickness="1.5"
+                            Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                            Padding="16,0"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}">
+                        <Entry Placeholder="Sobrenome"
+                               Text="{Binding LastName}"
+                               Keyboard="Default"
+                               HeightRequest="52"
+                               BackgroundColor="Transparent"
+                               TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                               PlaceholderColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"
+                               SemanticProperties.Hint="Sobrenome"/>
+                    </Border>
+                </Grid>
+
+                <!-- Idade -->
+                <Border StrokeShape="RoundRectangle 12"
+                        StrokeThickness="1.5"
+                        Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                        Padding="16,0"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}">
+                    <Entry Placeholder="Idade"
+                           Text="{Binding Age}"
+                           Keyboard="Numeric"
+                           HeightRequest="52"
+                           BackgroundColor="Transparent"
+                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                           PlaceholderColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"
+                           SemanticProperties.Hint="Sua idade"/>
+                </Border>
+
+                <!-- E-mail -->
+                <Border StrokeShape="RoundRectangle 12"
+                        StrokeThickness="1.5"
+                        Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                        Padding="16,0"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}">
+                    <Entry Placeholder="E-mail"
+                           Text="{Binding Email}"
+                           Keyboard="Email"
+                           HeightRequest="52"
+                           BackgroundColor="Transparent"
+                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                           PlaceholderColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"/>
+                </Border>
+
+                <!-- Senha -->
+                <Border StrokeShape="RoundRectangle 12"
+                        StrokeThickness="1.5"
+                        Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                        Padding="16,0"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}">
+                    <Entry Placeholder="Senha (mínimo 8 caracteres)"
+                           Text="{Binding Password}"
+                           IsPassword="True"
+                           HeightRequest="52"
+                           BackgroundColor="Transparent"
+                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                           PlaceholderColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"/>
+                </Border>
+
+                <!-- Confirmar senha -->
+                <Border StrokeShape="RoundRectangle 12"
+                        StrokeThickness="1.5"
+                        Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                        Padding="16,0"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}">
+                    <Entry Placeholder="Confirmar senha"
+                           Text="{Binding ConfirmPassword}"
+                           IsPassword="True"
+                           HeightRequest="52"
+                           BackgroundColor="Transparent"
+                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                           PlaceholderColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"/>
+                </Border>
+
+                <!-- Erro -->
+                <Label Text="{Binding ErrorMessage}"
+                       IsVisible="{Binding HasError}"
+                       TextColor="#EF4444"
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"/>
+
+                <!-- Botão criar conta -->
+                <Button Text="Criar Conta"
+                        Command="{Binding CreateAccountCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        SemanticProperties.Hint="Criar sua conta no MindPath">
+                    <Button.Shadow>
+                        <Shadow Brush="#6B5CE7" Offset="0,4" Radius="16" Opacity="0.35"/>
+                    </Button.Shadow>
+                </Button>
+
+                <!-- Loading -->
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   Color="#6B5CE7"
+                                   HorizontalOptions="Center"/>
+
+            </VerticalStackLayout>
+
+            <!-- Rodapé: voltar para login -->
+            <HorizontalStackLayout Grid.Row="2"
+                                   HorizontalOptions="Center"
+                                   Spacing="4"
+                                   Margin="0,24,0,0">
+                <Label Text="Já tem conta?"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                       VerticalOptions="Center"/>
+                <Label Text="Entrar"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="#6B5CE7"
+                       VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoBackCommand}"/>
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+
+        </Grid>
+    </ScrollView>
+
+</ContentPage>

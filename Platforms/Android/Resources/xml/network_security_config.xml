@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MindPath — network_security_config.xml
+    Bloqueia tráfego cleartext (HTTP) em produção.
+    Firebase, Firestore e todas as chamadas de rede usam HTTPS/TLS por padrão.
+    Referenciado por android:networkSecurityConfig em AndroidManifest.xml.
+-->
+<network-security-config>
+    <!-- Bloqueia HTTP em produção para todos os domínios -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Confia nas CAs do sistema (inclui as usadas pelo Firebase/Google) -->
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>

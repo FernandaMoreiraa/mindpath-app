@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    MindPath.Mobile — PersonalityResultView.xaml
+    Resultado Big Five: spider chart, barras OCEAN, perfil arquetípico, jornada diária
+    Acessibilidade: SemanticProperties em todos os elementos interativos e informativos
+-->
+<ContentPage
+    x:Class="MindPath.Mobile.Views.PersonalityResultView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MindPath.Mobile.ViewModels"
+    xmlns:skia="clr-namespace:SkiaSharp.Views.Maui.Controls;assembly=SkiaSharp.Views.Maui.Controls"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:conv="clr-namespace:MindPath.Mobile.Converters"
+    x:DataType="vm:PersonalityResultViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light=#F8F7F4, Dark=#0F0F12}"
+    SemanticProperties.Description="Tela de resultado do seu Perfil Big Five">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="0">
+
+        <!-- ══════════════════════════════════════════════
+             HEADER
+             ══════════════════════════════════════════════ -->
+        <Grid Grid.Row="0" Padding="24,56,24,16"
+              ColumnDefinitions="Auto,*,Auto">
+
+            <ImageButton Grid.Column="0"
+                         Source="arrow_back.png"
+                         WidthRequest="40" HeightRequest="40"
+                         Command="{Binding GoBackCommand}"
+                         SemanticProperties.Hint="Voltar para o teste"/>
+
+            <Label Grid.Column="1"
+                   Text="Seu Perfil"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                   SemanticProperties.HeadingLevel="Level1"/>
+
+            <ImageButton Grid.Column="2"
+                         Source="share.png"
+                         WidthRequest="40" HeightRequest="40"
+                         Command="{Binding ShareResultCommand}"
+                         SemanticProperties.Hint="Compartilhar seu resultado"/>
+        </Grid>
+
+        <!-- ══════════════════════════════════════════════
+             BODY
+             ══════════════════════════════════════════════ -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,8" Spacing="20">
+
+                <!-- ─── Loading -->
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   Color="#6B5CE7"
+                                   HorizontalOptions="Center"
+                                   Margin="0,48"
+                                   SemanticProperties.Description="Carregando seu resultado"/>
+
+                <!-- ─── Empty State -->
+                <VerticalStackLayout
+                    IsVisible="{Binding IsEmpty}"
+                    Spacing="16"
+                    HorizontalOptions="Center"
+                    Margin="0,48,0,0"
+                    SemanticProperties.Description="Nenhum resultado encontrado">
+                    <Label Text="🧪"
+                           FontSize="64"
+                           HorizontalTextAlignment="Center"/>
+                    <Label Text="Nenhum resultado ainda"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"/>
+                    <Label Text="Complete o teste de personalidade para ver seu perfil Big Five aqui."
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                           Margin="24,0"/>
+                    <Button Text="Fazer o teste agora"
+                            Command="{Binding RetakeTestCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="24,8"/>
+                </VerticalStackLayout>
+
+                <!-- ─── Erro com retry -->
+                <VerticalStackLayout
+                    IsVisible="{Binding HasError}"
+                    Spacing="16"
+                    HorizontalOptions="Center"
+                    Margin="0,48,0,0"
+                    SemanticProperties.Description="Erro ao carregar resultado">
+                    <Label Text="📡"
+                           FontSize="64"
+                           HorizontalTextAlignment="Center"/>
+                    <Label Text="{Binding ErrorMessage}"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                           Margin="24,0"/>
+                    <Button Text="Tentar novamente"
+                            Command="{Binding InitializeCommand}"
+                            CornerRadius="12"
+                            Padding="24,14"
+                            BackgroundColor="#6B5CE7"
+                            TextColor="White"
+                            SemanticProperties.Hint="Recarregar resultado do servidor"/>
+                </VerticalStackLayout>
+
+                <!-- ════════════════════════════════════
+                     CONTEÚDO PRINCIPAL (após carregamento)
+                     ════════════════════════════════════ -->
+                <VerticalStackLayout
+                    IsVisible="{Binding IsLoading, Converter={toolkit:InvertedBoolConverter}}"
+                    Spacing="20">
+
+                    <VerticalStackLayout.Triggers>
+                        <DataTrigger TargetType="VerticalStackLayout"
+                                     Binding="{Binding HasError}"
+                                     Value="True">
+                            <Setter Property="IsVisible" Value="False"/>
+                        </DataTrigger>
+                        <DataTrigger TargetType="VerticalStackLayout"
+                                     Binding="{Binding IsEmpty}"
+                                     Value="True">
+                            <Setter Property="IsVisible" Value="False"/>
+                        </DataTrigger>
+                    </VerticalStackLayout.Triggers>
+
+                    <!-- ─── Spider Chart (Radar OCEAN) -->
+                    <Border StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            Padding="16"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}"
+                            SemanticProperties.Description="Gráfico de radar mostrando seus cinco traços de personalidade. Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo.">
+                        <Border.Shadow>
+                            <Shadow Brush="#15000000" Offset="0,4" Radius="20"/>
+                        </Border.Shadow>
+                        <skia:SKCanvasView
+                            x:Name="SpiderCanvas"
+                            HeightRequest="320"
+                            EnableTouchEvents="True"
+                            PaintSurface="OnSpiderChartPaintSurface"
+                            Touch="OnSpiderChartTouch"
+                            SemanticProperties.Description="Toque nos pontos do gráfico para ver o percentual de cada traço"/>
+                    </Border>
+
+                    <!-- ─── Perfil Arquetípico -->
+                    <Border StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            Padding="24"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}"
+                            SemanticProperties.Description="Seu perfil de personalidade calculado">
+                        <Border.Shadow>
+                            <Shadow Brush="#15000000" Offset="0,4" Radius="20"/>
+                        </Border.Shadow>
+                        <VerticalStackLayout Spacing="12">
+                            <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                                <Label Text="{Binding ProfileEmoji}"
+                                       FontSize="36"
+                                       VerticalOptions="Center"/>
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Seu Arquétipo"
+                                           FontSize="12"
+                                           TextColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"
+                                           SemanticProperties.HeadingLevel="Level2"/>
+                                    <Label Text="{Binding ProfileTitle}"
+                                           FontSize="20"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                                           SemanticProperties.HeadingLevel="Level2"/>
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding ProfileDescription}"
+                                   FontSize="14"
+                                   LineHeight="1.5"
+                                   TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                   SemanticProperties.Description="{Binding ProfileDescription}"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ─── Barras de Progresso OCEAN -->
+                    <Border StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            Padding="24"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}"
+                            SemanticProperties.Description="Pontuações detalhadas de cada traço de personalidade">
+                        <Border.Shadow>
+                            <Shadow Brush="#15000000" Offset="0,4" Radius="20"/>
+                        </Border.Shadow>
+                        <VerticalStackLayout Spacing="20">
+
+                            <Label Text="Seus Traços OCEAN"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"
+                                   SemanticProperties.HeadingLevel="Level2"/>
+
+                            <!-- Abertura -->
+                            <VerticalStackLayout Spacing="8"
+                                SemanticProperties.Description="{Binding OpennessPercent, StringFormat='Abertura à experiência: {0:F0} por cento'}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView WidthRequest="12" HeightRequest="12"
+                                                 CornerRadius="6"
+                                                 Color="#6B5CE7"
+                                                 VerticalOptions="Center"/>
+                                        <Label Text="Abertura"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding OpennessPercent, StringFormat='{0:F0}%'}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#6B5CE7"
+                                           VerticalOptions="Center"/>
+                                </Grid>
+                                <ProgressBar Progress="{Binding OpennessScore}"
+                                             ProgressColor="#6B5CE7"
+                                             HeightRequest="8"
+                                             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}"/>
+                            </VerticalStackLayout>
+
+                            <!-- Conscienciosidade -->
+                            <VerticalStackLayout Spacing="8"
+                                SemanticProperties.Description="{Binding ConscientiousnessPercent, StringFormat='Conscienciosidade: {0:F0} por cento'}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView WidthRequest="12" HeightRequest="12"
+                                                 CornerRadius="6"
+                                                 Color="#0EA5E9"
+                                                 VerticalOptions="Center"/>
+                                        <Label Text="Conscienciosidade"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding ConscientiousnessPercent, StringFormat='{0:F0}%'}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#0EA5E9"
+                                           VerticalOptions="Center"/>
+                                </Grid>
+                                <ProgressBar Progress="{Binding ConscientiousnessScore}"
+                                             ProgressColor="#0EA5E9"
+                                             HeightRequest="8"
+                                             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}"/>
+                            </VerticalStackLayout>
+
+                            <!-- Extroversão -->
+                            <VerticalStackLayout Spacing="8"
+                                SemanticProperties.Description="{Binding ExtraversionPercent, StringFormat='Extrovers\u00e3o: {0:F0} por cento'}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView WidthRequest="12" HeightRequest="12"
+                                                 CornerRadius="6"
+                                                 Color="#F59E0B"
+                                                 VerticalOptions="Center"/>
+                                        <Label Text="Extroversão"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding ExtraversionPercent, StringFormat='{0:F0}%'}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#F59E0B"
+                                           VerticalOptions="Center"/>
+                                </Grid>
+                                <ProgressBar Progress="{Binding ExtraversionScore}"
+                                             ProgressColor="#F59E0B"
+                                             HeightRequest="8"
+                                             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}"/>
+                            </VerticalStackLayout>
+
+                            <!-- Amabilidade -->
+                            <VerticalStackLayout Spacing="8"
+                                SemanticProperties.Description="{Binding AgreeablenessPercent, StringFormat='Amabilidade: {0:F0} por cento'}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView WidthRequest="12" HeightRequest="12"
+                                                 CornerRadius="6"
+                                                 Color="#10B981"
+                                                 VerticalOptions="Center"/>
+                                        <Label Text="Amabilidade"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding AgreeablenessPercent, StringFormat='{0:F0}%'}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#10B981"
+                                           VerticalOptions="Center"/>
+                                </Grid>
+                                <ProgressBar Progress="{Binding AgreeablenessScore}"
+                                             ProgressColor="#10B981"
+                                             HeightRequest="8"
+                                             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}"/>
+                            </VerticalStackLayout>
+
+                            <!-- Neuroticismo -->
+                            <VerticalStackLayout Spacing="8"
+                                SemanticProperties.Description="{Binding NeuroticismPercent, StringFormat='Neuroticismo: {0:F0} por cento'}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <BoxView WidthRequest="12" HeightRequest="12"
+                                                 CornerRadius="6"
+                                                 Color="#EF4444"
+                                                 VerticalOptions="Center"/>
+                                        <Label Text="Neuroticismo"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding NeuroticismPercent, StringFormat='{0:F0}%'}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#EF4444"
+                                           VerticalOptions="Center"/>
+                                </Grid>
+                                <ProgressBar Progress="{Binding NeuroticismScore}"
+                                             ProgressColor="#EF4444"
+                                             HeightRequest="8"
+                                             BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}"/>
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ─── Banner Jornada Diária -->
+                    <Border StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            Padding="24"
+                            BackgroundColor="#6B5CE7"
+                            SemanticProperties.Description="Iniciar a jornada de evolução diária personalizada">
+                        <Border.Shadow>
+                            <Shadow Brush="#6B5CE780" Offset="0,8" Radius="24"/>
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding NavigateToDailyAdviceCommand}"/>
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="🌱 Jornada Diária"
+                                       FontSize="12"
+                                       TextColor="#D4CCFF"
+                                       FontAttributes="Bold"/>
+                                <Label Text="Sua evolução começa hoje"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="White"/>
+                                <Label Text="Dicas personalizadas para o seu perfil, todo dia."
+                                       FontSize="13"
+                                       TextColor="#D4CCFF"
+                                       LineHeight="1.4"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1"
+                                   Text="→"
+                                   FontSize="28"
+                                   TextColor="White"
+                                   VerticalOptions="Center"
+                                   Margin="16,0,0,0"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Espaço de respiro no final -->
+                    <BoxView HeightRequest="8" Color="Transparent"/>
+
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ══════════════════════════════════════════════
+             FOOTER
+             ══════════════════════════════════════════════ -->
+        <Grid Grid.Row="2" Padding="24,12,24,40" ColumnDefinitions="*,16,*">
+            <Button Grid.Column="0"
+                    Text="Refazer"
+                    Command="{Binding RetakeTestCommand}"
+                    CornerRadius="16"
+                    HeightRequest="56"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#27272A}"
+                    TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                    SemanticProperties.Hint="Refazer o teste de personalidade"/>
+            <Button Grid.Column="2"
+                    Text="Jornada →"
+                    Command="{Binding NavigateToDailyAdviceCommand}"
+                    CornerRadius="16"
+                    HeightRequest="56"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    BackgroundColor="#6B5CE7"
+                    TextColor="White"
+                    SemanticProperties.Hint="Ver sua jornada de evolução diária">
+                <Button.Shadow>
+                    <Shadow Brush="#6B5CE7" Offset="0,4" Radius="12" Opacity="0.4"/>
+                </Button.Shadow>
+            </Button>
+        </Grid>
+
+    </Grid>
+</ContentPage>

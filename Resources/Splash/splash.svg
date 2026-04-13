@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- MindPath Splash Screen Logo — fundo gerenciado pelo MAUI (cor #6B5CE7) -->
+  <!-- Logo branco centralizado, 300x300px -->
+  <path d="M150 60
+    C110 60 78 92 78 132
+    C78 162 96 188 122 200
+    C122 215 118 229 110 238
+    C126 233 138 224 146 212
+    C147 212 148 212 150 212
+    C190 212 222 180 222 140
+    C222 100 190 60 150 60Z"
+    fill="white"/>
+  <path d="M118 132 C128 116 144 124 150 132 C156 140 168 148 180 132"
+    stroke="#6B5CE7" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="118" cy="132" r="7" fill="#6B5CE7"/>
+  <circle cx="150" cy="132" r="7" fill="#6B5CE7"/>
+  <circle cx="180" cy="132" r="7" fill="#6B5CE7"/>
+</svg>

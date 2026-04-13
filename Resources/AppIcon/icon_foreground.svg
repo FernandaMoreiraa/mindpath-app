@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Camada foreground do ícone adaptativo Android — fundo transparente -->
+  <!-- Conteúdo dentro do safe zone (66% do centro = ~340px de cada lado) -->
+  <path d="M512 240
+    C390 240 290 340 290 460
+    C290 550 345 628 425 662
+    C425 700 412 732 390 754
+    C435 742 468 720 490 693
+    C497 694 504 695 512 695
+    C634 695 734 595 734 473
+    C734 351 634 240 512 240Z"
+    fill="white" opacity="0.95"/>
+  <path d="M415 460 C448 418 492 440 512 460 C532 480 572 502 606 460"
+    stroke="#6B5CE7" stroke-width="28" stroke-linecap="round" fill="none"/>
+  <circle cx="415" cy="460" r="18" fill="#6B5CE7"/>
+  <circle cx="512" cy="460" r="18" fill="#6B5CE7"/>
+  <circle cx="606" cy="460" r="18" fill="#6B5CE7"/>
+</svg>

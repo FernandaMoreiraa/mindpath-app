@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application
+    x:Class="MindPath.Mobile.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:conv="clr-namespace:MindPath.Mobile.Converters">
+
+    <Application.Resources>
+        <ResourceDictionary>
+
+            <!-- ─── Converters globais (disponíveis em todas as páginas) -->
+            <conv:TraitToColorConverter       x:Key="TraitToColorConverter"/>
+            <conv:TraitToDisplayNameConverter x:Key="TraitToDisplayNameConverter"/>
+            <conv:TraitToIconConverter        x:Key="TraitToIconConverter"/>
+            <conv:ScoreToIsSelectedConverter  x:Key="ScoreToIsSelectedConverter"/>
+            <conv:DoubleToPercentConverter    x:Key="DoubleToPercentConverter"/>
+
+            <!-- ─── Cores primárias do app -->
+            <Color x:Key="PrimaryColor">#6B5CE7</Color>
+            <Color x:Key="SurfaceLight">#F8F7F4</Color>
+            <Color x:Key="SurfaceDark">#0F0F12</Color>
+            <Color x:Key="CardLight">#FFFFFF</Color>
+            <Color x:Key="CardDark">#1C1C22</Color>
+            <Color x:Key="TextPrimaryLight">#1A1A2E</Color>
+            <Color x:Key="TextPrimaryDark">#F0EDE8</Color>
+            <Color x:Key="TextSecondaryLight">#6B7280</Color>
+            <Color x:Key="TextSecondaryDark">#9CA3AF</Color>
+
+            <!-- ─── Estilos globais de botão -->
+            <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource PrimaryColor}"/>
+                <Setter Property="TextColor" Value="White"/>
+                <Setter Property="CornerRadius" Value="16"/>
+                <Setter Property="HeightRequest" Value="56"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+
+</Application>

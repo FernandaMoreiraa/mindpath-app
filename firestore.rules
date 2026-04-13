@@ -1,0 +1,97 @@
+// firestore.rules
+// MindPath — Regras de Segurança Firestore
+// Deploy: firebase deploy --only firestore:rules
+//
+// Filosofia:
+// - Deny all por padrão (nenhuma leitura/escrita sem regra explícita)
+// - Isolamento total por uid (multi-tenancy)
+// - Validação de schema no servidor (nunca confiar no cliente)
+// - Campos sensíveis nunca expostos a outros usuários
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── DENY ALL por padrão (regra de segurança zero-trust)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ════════════════════════════════════════════════════
+    // USUÁRIOS: perfil público/privado
+    // ════════════════════════════════════════════════════
+    match /users/{uid} {
+      // Usuário lê/escreve apenas seu próprio perfil
+      allow read, write: if isOwner(uid);
+
+      // ─── Resultados de personalidade: completamente isolados por uid
+      match /personalityResults/{resultId} {
+        allow read:   if isOwner(uid);
+        allow create: if isOwner(uid)
+                      && isValidResult(request.resource.data);
+        // Resultados são imutáveis após submissão (sem update/delete)
+        allow update, delete: if false;
+      }
+
+      // ─── Configurações de notificação
+      match /notificationSettings/{settingId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ════════════════════════════════════════════════════
+    // QUESTÕES DO TESTE: somente leitura (gerenciadas pelo admin)
+    // ════════════════════════════════════════════════════
+    match /personalityTests/{testId}/questions/{questionId} {
+      allow read:  if request.auth != null;     // qualquer usuário autenticado
+      allow write: if hasRole("admin");          // apenas admins
+    }
+
+    // ════════════════════════════════════════════════════
+    // LEADERBOARD (opcional): apenas dados anônimos
+    // ════════════════════════════════════════════════════
+    match /leaderboard/{entry} {
+      allow read:  if request.auth != null;
+      // Usuário só pode escrever com seu próprio uid
+      allow write: if request.auth != null
+                   && request.resource.data.uid == request.auth.uid
+                   && !("email" in request.resource.data)    // sem PII
+                   && !("name" in request.resource.data);    // sem nome real
+    }
+
+    // ════════════════════════════════════════════════════
+    // FUNÇÕES AUXILIARES
+    // ════════════════════════════════════════════════════
+
+    // Verifica se o usuário autenticado é o dono do documento
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Verifica role via custom claim (setada por Cloud Function no onUserCreated)
+    function hasRole(role) {
+      return request.auth != null
+             && request.auth.token.role == role;
+    }
+
+    // Valida schema do resultado (evita injeção de campos maliciosos)
+    function isValidResult(data) {
+      return data.keys().hasAll([
+               "resultId", "userId", "createdAt",
+               "openness", "conscientiousness",
+               "extraversion", "agreeableness", "neuroticism"
+             ])
+          && data.userId == request.auth.uid               // uid não pode ser forjado
+          && data.openness is float
+          && data.conscientiousness is float
+          && data.extraversion is float
+          && data.agreeableness is float
+          && data.neuroticism is float
+          && data.openness >= 0 && data.openness <= 100    // 0-100 apenas
+          && data.conscientiousness >= 0 && data.conscientiousness <= 100
+          && data.extraversion >= 0 && data.extraversion <= 100
+          && data.agreeableness >= 0 && data.agreeableness <= 100
+          && data.neuroticism >= 0 && data.neuroticism <= 100;
+    }
+  }
+}

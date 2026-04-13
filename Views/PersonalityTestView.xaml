@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    MindPath.Mobile — PersonalityTestView.xaml
+    Padrão: MVVM + CommunityToolkit | Design: Material Design 3
+    Features: Swipe gestures, cores OCEAN dinâmicas, progress fluido, Likert cards
+-->
+<ContentPage
+    x:Class="MindPath.Mobile.Views.PersonalityTestView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MindPath.Mobile.ViewModels"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:conv="clr-namespace:MindPath.Mobile.Converters"
+    x:DataType="vm:PersonalityTestViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light=#F8F7F4, Dark=#0F0F12}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- Converters definidos globalmente em App.xaml — não redeclarar aqui -->
+
+            <!-- ─── OCEAN Trait Colors (mudam dinamicamente via converter) -->
+            <Color x:Key="OpennessColor">#6B5CE7</Color>           <!-- Violeta -->
+            <Color x:Key="ConscientiousnessColor">#0EA5E9</Color>  <!-- Azul -->
+            <Color x:Key="ExtraversionColor">#F59E0B</Color>       <!-- Âmbar -->
+            <Color x:Key="AgreeablenessColor">#10B981</Color>      <!-- Verde -->
+            <Color x:Key="NeuroticismColor">#EF4444</Color>        <!-- Vermelho -->
+
+            <!-- ─── Card style: Likert option -->
+            <Style x:Key="LikertCardStyle" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="1.5"/>
+                <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
+                <Setter Property="Padding" Value="16,14"/>
+                <Setter Property="BackgroundColor"
+                        Value="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}"/>
+                <Setter Property="Stroke"
+                        Value="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"/>
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="#20000000" Offset="0,2" Radius="8"/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ─── Estilo do texto de questão -->
+            <Style x:Key="QuestionTextStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="TextColor"
+                        Value="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"/>
+                <Setter Property="LineHeight" Value="1.4"/>
+                <Setter Property="HorizontalTextAlignment" Value="Center"/>
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ══════════════════════════════════════════════
+             HEADER: Progress + Trait indicator
+             ══════════════════════════════════════════════ -->
+        <Grid Grid.Row="0" Padding="24,56,24,16"
+              RowDefinitions="Auto,12,Auto"
+              ColumnDefinitions="*,Auto">
+
+            <!-- Back button -->
+            <ImageButton Grid.Row="0" Grid.Column="0"
+                         Source="arrow_back.png"
+                         WidthRequest="40" HeightRequest="40"
+                         HorizontalOptions="Start"
+                         Command="{Binding PreviousQuestionCommand}"
+                         Opacity="{Binding IsFirstQuestion,
+                             Converter={toolkit:InvertedBoolConverter},
+                             ConverterParameter=0.35}"/>
+
+            <!-- Question counter -->
+            <Label Grid.Row="0" Grid.Column="1"
+                   Text="{Binding ProgressText}"
+                   FontSize="13"
+                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                   VerticalOptions="Center"/>
+
+            <!-- Progress bar (animada via ProgressTo em code-behind) -->
+            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
+                         x:Name="ProgressBar"
+                         Progress="{Binding ProgressPercentage}"
+                         ProgressColor="{Binding CurrentQuestion.Trait,
+                             Converter={StaticResource TraitToColorConverter}}"
+                         BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#27272A}"/>
+
+            <!-- Trait badge -->
+            <Border Grid.Row="2" Grid.ColumnSpan="2"
+                    HorizontalOptions="Center"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="0"
+                    Padding="12,5"
+                    BackgroundColor="{Binding CurrentQuestion.Trait,
+                        Converter={StaticResource TraitToColorConverter},
+                        ConverterParameter=0.15}">
+                <Label Text="{Binding CurrentQuestion.Trait,
+                           Converter={StaticResource TraitToDisplayNameConverter}}"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       TextColor="{Binding CurrentQuestion.Trait,
+                           Converter={StaticResource TraitToColorConverter}}"/>
+            </Border>
+        </Grid>
+
+        <!-- ══════════════════════════════════════════════
+             BODY: Question card com swipe gesture
+             ══════════════════════════════════════════════ -->
+        <ScrollView Grid.Row="1">
+            <Grid RowDefinitions="*,Auto" Padding="24,8">
+
+                <!-- Question card: desliza com SwipeGestureRecognizer -->
+                <Border Grid.Row="0"
+                        x:Name="QuestionCard"
+                        StrokeShape="RoundRectangle 24"
+                        StrokeThickness="0"
+                        Padding="28,32"
+                        Margin="0,8"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}">
+                    <Border.Shadow>
+                        <Shadow Brush="#15000000" Offset="0,4" Radius="20"/>
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <!-- Swipe left = próxima pergunta -->
+                        <SwipeGestureRecognizer
+                            Direction="Left"
+                            Command="{Binding NextQuestionCommand}"
+                            Threshold="50"/>
+                        <!-- Swipe right = pergunta anterior -->
+                        <SwipeGestureRecognizer
+                            Direction="Right"
+                            Command="{Binding PreviousQuestionCommand}"
+                            Threshold="50"/>
+                    </Border.GestureRecognizers>
+
+                    <Grid RowDefinitions="Auto,24,Auto">
+                        <!-- Ícone do traço OCEAN -->
+                        <Border Grid.Row="0"
+                                HorizontalOptions="Center"
+                                WidthRequest="64" HeightRequest="64"
+                                StrokeShape="RoundRectangle 20"
+                                StrokeThickness="0"
+                                BackgroundColor="{Binding CurrentQuestion.Trait,
+                                    Converter={StaticResource TraitToColorConverter},
+                                    ConverterParameter=0.12}">
+                            <Image Source="{Binding CurrentQuestion.Trait,
+                                       Converter={StaticResource TraitToIconConverter}}"
+                                   WidthRequest="32" HeightRequest="32"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Border>
+
+                        <!-- Texto da questão -->
+                        <Label Grid.Row="2"
+                               Text="{Binding CurrentQuestion.Text}"
+                               Style="{StaticResource QuestionTextStyle}"/>
+                    </Grid>
+                </Border>
+
+                <!-- ─── Empty State: sem internet -->
+                <Grid Grid.Row="0"
+                      IsVisible="{Binding HasError}"
+                      RowDefinitions="Auto,16,Auto,16,Auto"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center">
+                    <!-- SVG via GraphicsView (Maui.Graphics) -->
+                    <GraphicsView Grid.Row="0"
+                                  x:Name="ErrorIllustration"
+                                  HeightRequest="180"
+                                  WidthRequest="180"/>
+                    <Label Grid.Row="2"
+                           Text="{Binding ErrorMessage}"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                    <Button Grid.Row="4"
+                            Text="Tentar novamente"
+                            Command="{Binding InitializeCommand}"
+                            CornerRadius="12"
+                            Padding="24,14"
+                            BackgroundColor="{StaticResource OpennessColor}"
+                            TextColor="White"/>
+                </Grid>
+
+                <!-- ─── Opções Likert -->
+                <VerticalStackLayout Grid.Row="1"
+                                     Spacing="10"
+                                     Margin="0,8,0,24"
+                                     BindableLayout.ItemsSource="{Binding LikertOptions}"
+                                     IsVisible="{Binding HasError,
+                                         Converter={toolkit:InvertedBoolConverter}}">
+                    <Label Text="Como você se sente em relação a essa afirmação?"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,0,0,4"/>
+
+                    <!-- Gerado via BindableLayout para animar cada card -->
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource LikertCardStyle}"
+                                    x:Name="LikertItem">
+                                <Border.Triggers>
+                                    <!-- IsSelected is an ObservableProperty on SelectableLikertOption,
+                                         kept in sync by OnSelectedAnswerScoreChanged in the ViewModel.
+                                         ConverterParameter cannot be bound in MAUI — this is the correct pattern. -->
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding IsSelected}"
+                                                 Value="True">
+                                        <Setter Property="BackgroundColor"
+                                                Value="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonalityTestViewModel}},
+                                                    Path=CurrentQuestion.Trait,
+                                                    Converter={StaticResource TraitToColorConverter},
+                                                    ConverterParameter=0.08}"/>
+                                        <Setter Property="Stroke"
+                                                Value="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonalityTestViewModel}},
+                                                    Path=CurrentQuestion.Trait,
+                                                    Converter={StaticResource TraitToColorConverter}}"/>
+                                        <Setter Property="StrokeThickness" Value="2"/>
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonalityTestViewModel}},
+                                                  Path=SelectAnswerCommand}"
+                                        CommandParameter="{Binding Score}"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <!-- Bullet score -->
+                                    <Border Grid.Column="0"
+                                            WidthRequest="36" HeightRequest="36"
+                                            StrokeShape="RoundRectangle 18"
+                                            StrokeThickness="1.5"
+                                            Stroke="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonalityTestViewModel}},
+                                                     Path=CurrentQuestion.Trait,
+                                                     Converter={StaticResource TraitToColorConverter}}"
+                                            BackgroundColor="Transparent">
+                                        <Label Text="{Binding Score}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               TextColor="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonalityTestViewModel}},
+                                                          Path=CurrentQuestion.Trait,
+                                                          Converter={StaticResource TraitToColorConverter}}"/>
+                                    </Border>
+
+                                    <!-- Label -->
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Label}"
+                                           FontSize="15"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"/>
+
+                                    <!-- Check icon (aparece quando selecionado) -->
+                                    <Image Grid.Column="2"
+                                           Source="checkmark_circle.png"
+                                           WidthRequest="20" HeightRequest="20"
+                                           IsVisible="{Binding IsSelected}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+
+        <!-- ══════════════════════════════════════════════
+             FOOTER: Submit button (última pergunta) + Loading
+             ══════════════════════════════════════════════ -->
+        <Grid Grid.Row="2" Padding="24,12,24,40">
+            <!-- Loading overlay -->
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource OpennessColor}"
+                               HorizontalOptions="Center"/>
+
+            <!-- Submit button: aparece apenas na última questão -->
+            <Button Text="Ver meus resultados →"
+                    IsVisible="{Binding IsLastQuestion}"
+                    Command="{Binding SubmitTestCommand}"
+                    CornerRadius="16"
+                    HeightRequest="56"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    BackgroundColor="{Binding CurrentQuestion.Trait,
+                        Converter={StaticResource TraitToColorConverter}}"
+                    TextColor="White">
+                <Button.Shadow>
+                    <Shadow Brush="{Binding CurrentQuestion.Trait,
+                                Converter={StaticResource TraitToColorConverter}}"
+                            Offset="0,4" Radius="16" Opacity="0.4"/>
+                </Button.Shadow>
+            </Button>
+
+            <!-- Hint de swipe -->
+            <Label Text="← deslize para navegar →"
+                   IsVisible="{Binding IsLastQuestion,
+                       Converter={toolkit:InvertedBoolConverter}}"
+                   FontSize="12"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#D1D5DB, Dark=#374151}"/>
+        </Grid>
+
+    </Grid>
+</ContentPage>

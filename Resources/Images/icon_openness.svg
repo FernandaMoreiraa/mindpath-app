@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Abertura: lâmpada / ideia -->
+  <circle cx="16" cy="13" r="7" stroke="#6B5CE7" stroke-width="2"/>
+  <path d="M12 20h8M13 23h6M14.5 26h3" stroke="#6B5CE7" stroke-width="2" stroke-linecap="round"/>
+</svg>

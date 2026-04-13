@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+
+    <!-- ─── Identidade na App Store -->
+    <!-- CFBundleIdentifier é sobrescrito pelo ApplicationId do .csproj -->
+    <key>CFBundleName</key>
+    <string>MindPath</string>
+    <key>CFBundleDisplayName</key>
+    <string>MindPath</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.mindpath.app</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+
+    <!-- ─── Orientação suportada (iPhone: portrait only) -->
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
+
+    <!-- ─── Orientação suportada (iPad: todas) -->
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+
+    <!-- ─── Launch screen gerenciado pelo MAUI SDK -->
+    <key>UILaunchStoryboardName</key>
+    <string>MauiSplash</string>
+
+    <!-- ─── Push Notifications (APNs) -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>remote-notification</string>
+    </array>
+
+    <!-- ─── App Transport Security (HTTPS only — sem exceções) -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+    </dict>
+
+    <!-- ─── Permissão de notificações locais e push -->
+    <key>NSUserNotificationsUsageDescription</key>
+    <string>Receba lembretes diários para sua jornada de autoconhecimento no MindPath.</string>
+
+    <!-- ─── Export Compliance (obrigatório para App Store Connect) -->
+    <!-- false = o app usa apenas criptografia padrão do SO (HTTPS/TLS via Firebase), isento de ECCN -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+
+</dict>
+</plist>

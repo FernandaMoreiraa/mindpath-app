@@ -1,0 +1,66 @@
+# ─── .NET / MSBuild
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+*.pidb
+*.sln.cache
+
+# ─── NuGet
+packages/
+*.nupkg
+project.lock.json
+.nuget/
+
+# ─── .NET MAUI
+*.apk
+*.aab
+*.ipa
+*.app
+*.dSYM/
+
+# ─── Firebase — NUNCA versionar credenciais reais
+# Substitua pelos arquivos reais localmente, mas não commite
+Platforms/Android/google-services.json
+Platforms/iOS/GoogleService-Info.plist
+
+# ─── Segredos e variáveis de ambiente
+.env
+.env.*
+*.keystore
+*.jks
+appsettings.Development.json
+appsettings.Local.json
+
+# ─── macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ─── Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ─── Visual Studio Code
+.vscode/
+*.code-workspace
+
+# ─── JetBrains Rider
+.idea/
+*.sln.iml
+
+# ─── Logs
+*.log
+Serilog/
+
+# ─── Fontes (baixar separadamente — ver Resources/Fonts/LEIA-ME.txt)
+Resources/Fonts/*.ttf
+Resources/Fonts/*.otf
+
+# ─── Build artifacts do CI/CD
+artifacts/
+publish/

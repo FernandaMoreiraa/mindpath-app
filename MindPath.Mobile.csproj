@@ -1,0 +1,125 @@
+<!--
+    MindPath.Mobile.csproj
+    .NET MAUI 8 | Firebase | SkiaSharp | CommunityToolkit
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0-android;net8.0-ios;net8.0-maccatalyst</TargetFrameworks>
+    <UseMaui>true</UseMaui>
+    <RootNamespace>MindPath.Mobile</RootNamespace>
+    <ApplicationId>com.mindpath.app</ApplicationId>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationTitle>MindPath</ApplicationTitle>
+
+    <!-- Performance (AOT apenas em Release) -->
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
+    <EnableSGenConc>true</EnableSGenConc>
+    <Optimize>true</Optimize>
+
+    <!-- Versões mínimas de SO -->
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">14.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+    <AndroidEnableMultiDex>true</AndroidEnableMultiDex>
+    <AndroidLinkMode Condition="'$(Configuration)' == 'Release'">SdkOnly</AndroidLinkMode>
+
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- ─── Filtros de plataforma explícitos (garante que Platforms/X/ só compila no target correto) -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'">
+    <Compile Remove="Platforms/Android/**/*.cs"/>
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'ios'">
+    <Compile Remove="Platforms/iOS/**/*.cs"/>
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'maccatalyst'">
+    <Compile Remove="Platforms/MacCatalyst/**/*.cs"/>
+  </ItemGroup>
+
+  <!-- ─── Ícone adaptativo -->
+  <ItemGroup>
+    <MauiIcon Include="Resources/AppIcon/icon.svg"
+              ForegroundFile="Resources/AppIcon/icon_foreground.svg"
+              Color="#6B5CE7"
+              BaseSize="128,128"/>
+  </ItemGroup>
+
+  <!-- ─── Splash Screen -->
+  <ItemGroup>
+    <MauiSplashScreen Include="Resources/Splash/splash.svg"
+                      Color="#6B5CE7"
+                      BaseSize="300,300"/>
+  </ItemGroup>
+
+  <!-- ─── Fontes -->
+  <ItemGroup>
+    <MauiFont Include="Resources/Fonts/Geist-Regular.ttf"/>
+    <MauiFont Include="Resources/Fonts/Geist-Bold.ttf"/>
+    <MauiFont Include="Resources/Fonts/GeistMono-Regular.ttf"/>
+  </ItemGroup>
+
+  <!-- ─── Imagens SVG -->
+  <ItemGroup>
+    <MauiImage Include="Resources/Images/*.svg"/>
+    <MauiImage Include="Resources/Images/empty_states/*.svg"/>
+  </ItemGroup>
+
+  <!-- ─── NuGet Packages -->
+  <ItemGroup>
+    <!-- MAUI Core -->
+    <PackageReference Include="Microsoft.Maui.Controls" Version="8.0.*"/>
+    <PackageReference Include="CommunityToolkit.Maui" Version="9.*"/>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*"/>
+
+    <!-- Firebase (Plugin.Firebase — SDK mobile para MAUI) -->
+    <PackageReference Include="Plugin.Firebase.Auth" Version="3.*"/>
+    <PackageReference Include="Plugin.Firebase.Firestore" Version="3.*"/>
+    <PackageReference Include="Plugin.Firebase.CloudMessaging" Version="3.*"/>
+    <PackageReference Include="Plugin.Firebase.Analytics" Version="3.*"/>
+    <PackageReference Include="Plugin.Firebase.Crashlytics" Version="3.*"/>
+
+    <!-- SkiaSharp — Spider Chart -->
+    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="2.88.*"/>
+    <PackageReference Include="SkiaSharp.Extended" Version="2.*"/>
+
+    <!-- Notificações locais diárias -->
+    <PackageReference Include="Plugin.LocalNotification" Version="11.*"/>
+
+    <!-- Utilitários -->
+    <PackageReference Include="Polly" Version="8.*"/>
+    <PackageReference Include="Serilog.Sinks.File" Version="6.*"/>
+  </ItemGroup>
+
+  <!-- ─── google-services.json (Android) -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <GoogleServicesJson Include="Platforms/Android/google-services.json"
+                        Link="google-services.json"/>
+  </ItemGroup>
+
+  <!-- ─── GoogleService-Info.plist (iOS) -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <BundleResource Include="Platforms/iOS/GoogleService-Info.plist"
+                    Link="GoogleService-Info.plist"/>
+  </ItemGroup>
+
+  <!-- ─── Excluir arquivos que não pertencem ao build mobile -->
+  <ItemGroup>
+    <!-- Backend ASP.NET Core — mover para projeto separado futuramente -->
+    <Compile Remove="Program.cs"/>
+    <Compile Remove="SecurityAndDependencies.cs"/>
+    <!-- Duplicatas na raiz — versões canônicas estão nas subpastas -->
+    <Compile Remove="Models.cs"/>
+    <Compile Remove="Converters.cs"/>
+    <Compile Remove="IAlertService.cs"/>
+    <Compile Remove="IPersonalityRepository.cs"/>
+    <Compile Remove="IPersonalityTestService.cs"/>
+    <Compile Remove="PersonalityResultViewModel.cs"/>
+    <MauiXaml Remove="PersonalityResultView.xaml"/>
+    <Compile  Remove="PersonalityResultView.xaml.cs"/>
+  </ItemGroup>
+
+</Project>

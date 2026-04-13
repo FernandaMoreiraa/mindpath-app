@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- MindPath App Icon — substitua por arte final -->
+  <rect width="1024" height="1024" fill="#6B5CE7" rx="200"/>
+  <!-- Cérebro estilizado com linha de caminho -->
+  <path d="M512 280
+    C400 280 310 370 310 480
+    C310 560 360 628 430 658
+    C430 690 420 720 400 740
+    C440 730 470 710 490 685
+    C497 686 504 687 512 687
+    C624 687 714 597 714 485
+    C714 373 624 280 512 280Z"
+    fill="white" opacity="0.95"/>
+  <!-- Linha de caminho (path) -->
+  <path d="M420 480 C450 440 490 460 512 480 C534 500 570 520 600 480"
+    stroke="#6B5CE7" stroke-width="24" stroke-linecap="round" fill="none"/>
+  <!-- Pontos do caminho -->
+  <circle cx="420" cy="480" r="16" fill="#6B5CE7"/>
+  <circle cx="512" cy="480" r="16" fill="#6B5CE7"/>
+  <circle cx="600" cy="480" r="16" fill="#6B5CE7"/>
+</svg>

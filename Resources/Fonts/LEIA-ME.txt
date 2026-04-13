@@ -1,0 +1,14 @@
+FONTES NECESSÁRIAS
+==================
+
+Baixe as fontes Geist e coloque nesta pasta:
+
+1. Geist-Regular.ttf
+2. Geist-Bold.ttf
+3. GeistMono-Regular.ttf
+
+Download gratuito:
+  https://github.com/vercel/geist-font/releases
+
+Após baixar, extraia os arquivos .ttf e coloque aqui em Resources/Fonts/
+O .csproj já está configurado para incluí-los automaticamente.

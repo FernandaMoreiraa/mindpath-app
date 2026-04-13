@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <!-- Ilustração de estado de erro: nuvem com raio -->
+  <ellipse cx="90" cy="80" rx="55" ry="40" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="2"/>
+  <ellipse cx="62" cy="90" rx="30" ry="25" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="2"/>
+  <ellipse cx="118" cy="90" rx="28" ry="23" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="2"/>
+  <path d="M96 88L84 108h10l-4 18 18-26H94l4-12z"
+    fill="#FCD34D" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

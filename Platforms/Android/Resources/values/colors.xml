@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cor primária do app (usada na splash e na barra de status) -->
+    <color name="colorPrimary">#6B5CE7</color>
+    <color name="colorPrimaryDark">#5A4DD4</color>
+    <color name="colorAccent">#6B5CE7</color>
+</resources>

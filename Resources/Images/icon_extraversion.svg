@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Extroversão: pessoas / grupo -->
+  <circle cx="11" cy="12" r="4" stroke="#F59E0B" stroke-width="2"/>
+  <circle cx="21" cy="12" r="4" stroke="#F59E0B" stroke-width="2"/>
+  <path d="M4 26c0-4 3-6 7-6M28 26c0-4-3-6-7-6M16 20c4 0 7 2 7 6H9c0-4 3-6 7-6z"
+    stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+</svg>

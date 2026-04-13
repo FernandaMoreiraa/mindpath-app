@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p Views ViewModels Models Services Repositories Converters)",
+      "Bash(mv PersonalityTestView.xaml Views/)",
+      "Bash(mv PersonalityTestView.xaml.cs Views/)",
+      "Bash(mv PersonalityResultView.xaml Views/)",
+      "Bash(mv PersonalityResultView.xaml.cs Views/)"
+    ]
+  }
+}

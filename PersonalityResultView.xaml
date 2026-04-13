@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    MindPath.Mobile — PersonalityResultView.xaml
+    Pasta: Views/
+    Dashboard de resultado Big Five com Spider Chart (SkiaSharp)
+-->
+<ContentPage
+    x:Class="MindPath.Mobile.Views.PersonalityResultView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MindPath.Mobile.ViewModels"
+    xmlns:skia="clr-namespace:SkiaSharp.Views.Maui.Controls;assembly=SkiaSharp.Views.Maui.Controls"
+    x:DataType="vm:PersonalityResultViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light=#F8F7F4, Dark=#0F0F12}">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+            EventName="NavigatedTo"
+            Command="{Binding InitializeCommand}"/>
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="0">
+
+            <!-- ── HEADER roxo ── -->
+            <Grid Grid.Row="0"
+                  BackgroundColor="#6B5CE7"
+                  Padding="24,56,24,28"
+                  RowDefinitions="Auto,8,Auto">
+                <Label Grid.Row="0"
+                       Text="Seu perfil Big Five"
+                       FontSize="22" FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalTextAlignment="Center"/>
+                <Label Grid.Row="2"
+                       Text="Baseado nas suas respostas"
+                       FontSize="13"
+                       TextColor="#FFFFFFB3"
+                       HorizontalTextAlignment="Center"/>
+            </Grid>
+
+            <!-- ── SPIDER CHART ── -->
+            <Border Grid.Row="1"
+                    Margin="16,-20,16,0"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="0.5"
+                    Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                    Padding="16">
+                <Grid RowDefinitions="Auto,16,Auto">
+                    <Label Grid.Row="0"
+                           Text="Mapa OCEAN"
+                           FontSize="13" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                           HorizontalTextAlignment="Center"/>
+
+                    <!-- Spider Chart via SkiaSharp -->
+                    <skia:SKCanvasView
+                        Grid.Row="2"
+                        x:Name="SpiderCanvas"
+                        HeightRequest="260"
+                        PaintSurface="OnSpiderChartPaintSurface"
+                        EnableTouchEvents="True"
+                        Touch="OnSpiderChartTouch"/>
+                </Grid>
+            </Border>
+
+            <!-- ── BARRAS DE TRAÇOS ── -->
+            <Border Grid.Row="2"
+                    Margin="16,12,16,0"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="0.5"
+                    Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                    Padding="20,16">
+                <VerticalStackLayout Spacing="14">
+
+                    <!-- Abertura -->
+                    <Grid RowDefinitions="Auto,6,Auto" ColumnDefinitions="*,Auto">
+                        <Label Text="Abertura" FontSize="13" FontAttributes="Bold" TextColor="#6B5CE7"/>
+                        <Label Grid.Column="1" Text="{Binding OpennessScore, StringFormat='{0:0}%'}" FontSize="13" TextColor="#6B5CE7"/>
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="6" StrokeShape="RoundRectangle 3" BackgroundColor="#F1EFE8" StrokeThickness="0">
+                            <BoxView HeightRequest="6" CornerRadius="3" Color="#6B5CE7"
+                                     WidthRequest="{Binding OpennessScore}"
+                                     HorizontalOptions="Start"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Conscienciosidade -->
+                    <Grid RowDefinitions="Auto,6,Auto" ColumnDefinitions="*,Auto">
+                        <Label Text="Conscienciosidade" FontSize="13" FontAttributes="Bold" TextColor="#0EA5E9"/>
+                        <Label Grid.Column="1" Text="{Binding ConscientiousnessScore, StringFormat='{0:0}%'}" FontSize="13" TextColor="#0EA5E9"/>
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="6" StrokeShape="RoundRectangle 3" BackgroundColor="#F1EFE8" StrokeThickness="0">
+                            <BoxView HeightRequest="6" CornerRadius="3" Color="#0EA5E9"
+                                     WidthRequest="{Binding ConscientiousnessScore}"
+                                     HorizontalOptions="Start"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Extroversão -->
+                    <Grid RowDefinitions="Auto,6,Auto" ColumnDefinitions="*,Auto">
+                        <Label Text="Extroversão" FontSize="13" FontAttributes="Bold" TextColor="#F59E0B"/>
+                        <Label Grid.Column="1" Text="{Binding ExtraversionScore, StringFormat='{0:0}%'}" FontSize="13" TextColor="#F59E0B"/>
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="6" StrokeShape="RoundRectangle 3" BackgroundColor="#F1EFE8" StrokeThickness="0">
+                            <BoxView HeightRequest="6" CornerRadius="3" Color="#F59E0B"
+                                     WidthRequest="{Binding ExtraversionScore}"
+                                     HorizontalOptions="Start"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Amabilidade -->
+                    <Grid RowDefinitions="Auto,6,Auto" ColumnDefinitions="*,Auto">
+                        <Label Text="Amabilidade" FontSize="13" FontAttributes="Bold" TextColor="#10B981"/>
+                        <Label Grid.Column="1" Text="{Binding AgreeablenessScore, StringFormat='{0:0}%'}" FontSize="13" TextColor="#10B981"/>
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="6" StrokeShape="RoundRectangle 3" BackgroundColor="#F1EFE8" StrokeThickness="0">
+                            <BoxView HeightRequest="6" CornerRadius="3" Color="#10B981"
+                                     WidthRequest="{Binding AgreeablenessScore}"
+                                     HorizontalOptions="Start"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Neuroticismo -->
+                    <Grid RowDefinitions="Auto,6,Auto" ColumnDefinitions="*,Auto">
+                        <Label Text="Neuroticismo" FontSize="13" FontAttributes="Bold" TextColor="#EF4444"/>
+                        <Label Grid.Column="1" Text="{Binding NeuroticismScore, StringFormat='{0:0}%'}" FontSize="13" TextColor="#EF4444"/>
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="6" StrokeShape="RoundRectangle 3" BackgroundColor="#F1EFE8" StrokeThickness="0">
+                            <BoxView HeightRequest="6" CornerRadius="3" Color="#EF4444"
+                                     WidthRequest="{Binding NeuroticismScore}"
+                                     HorizontalOptions="Start"/>
+                        </Border>
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── CARD DE PERFIL ── -->
+            <Border Grid.Row="3"
+                    Margin="16,12,16,0"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1C22}"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="0.5"
+                    Stroke="{AppThemeBinding Light=#E2E0DA, Dark=#2C2C35}"
+                    Padding="20,16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding ProfileTitle}"
+                           FontSize="16" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#1A1A2E, Dark=#F0EDE8}"/>
+                    <Label Text="{Binding ProfileDescription}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                           LineHeight="1.5"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── BOTÕES ── -->
+            <VerticalStackLayout Grid.Row="4" Spacing="10" Margin="16,16,16,40">
+                <Button Text="Compartilhar resultado"
+                        Command="{Binding ShareResultCommand}"
+                        CornerRadius="14"
+                        HeightRequest="52"
+                        FontSize="15" FontAttributes="Bold"
+                        BackgroundColor="#6B5CE7"
+                        TextColor="White"/>
+                <Button Text="Refazer teste"
+                        Command="{Binding RetakeTestCommand}"
+                        CornerRadius="14"
+                        HeightRequest="52"
+                        FontSize="15"
+                        BackgroundColor="Transparent"
+                        TextColor="#6B5CE7"
+                        BorderColor="#6B5CE7"
+                        BorderWidth="1"/>
+            </VerticalStackLayout>
+
+        </Grid>
+    </ScrollView>
+</ContentPage>
